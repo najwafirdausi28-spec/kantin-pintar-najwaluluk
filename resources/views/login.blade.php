@@ -190,28 +190,17 @@
                 </div>
             @endif
 
-            <form action="/login" method="POST">
-                @csrf
-                <div class="form-group">
-                    <label>📧 Email</label>
-                    <input type="email" name="email" placeholder="Masukkan email" required style="width:100%;padding:10px;border-radius:6px;border:1px solid #ccc;">
+            @if(session()->has('logoutSuccess'))
+                <div class="info-text" style="background: #ecfdf5; color: #166534; border-left-color: #22c55e;">
+                    ✅ {{ session('logoutSuccess') }}
                 </div>
-                <div class="form-group">
-                    <label>🔐 Password</label>
-                    <input type="password" name="password" placeholder="Masukkan password" required style="width:100%;padding:10px;border-radius:6px;border:1px solid #ccc;">
-                </div>
-                <button type="submit" class="btn-login">🚀 Masuk Sekarang</button>
-            </form>
+            @endif
 
-            <div style="text-align: center; margin-top: 2rem;">
-                <p style="color: #666; margin-bottom: 1rem;">Atau masuk sebagai:</p>
-                <div style="display: flex; gap: 1rem; justify-content: center;">
-                    <a href="/login-form/siswa" style="flex: 1; padding: 12px; background: #28a745; color: white; text-decoration: none; border-radius: 8px; font-weight: 600; transition: 0.3s;">👨‍🎓 Masuk sebagai Siswa</a>
-                    <a href="/login-form/admin" style="flex: 1; padding: 12px; background: #dc3545; color: white; text-decoration: none; border-radius: 8px; font-weight: 600; transition: 0.3s;">👨‍💼 Masuk sebagai Admin</a>
-                </div>
+            <p style="color: #666; margin-bottom: 2rem; font-size: 16px; font-weight: 500;">Pilih tipe akun Anda:</p>
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                <a href="/login-form/siswa" style="padding: 16px; background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; text-decoration: none; border-radius: 8px; font-weight: 600; transition: 0.3s; text-align: center; font-size: 16px;">👨‍🎓 Masuk sebagai Siswa</a>
+                <a href="/login-form/admin" style="padding: 16px; background: linear-gradient(135deg, #dc3545 0%, #e74c3c 100%); color: white; text-decoration: none; border-radius: 8px; font-weight: 600; transition: 0.3s; text-align: center; font-size: 16px;">👨‍💼 Masuk sebagai Admin</a>
             </div>
-
-            <!-- Info login dihapus, login pakai nama dan role -->
         </div>
     </div>
 </body>

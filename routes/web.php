@@ -16,7 +16,7 @@ Route::get('/', function () {
 // LOGIN
 // ======================
 
-Route::middleware('guest')->group(function () {
+Route::middleware(['guest', 'no-cache'])->group(function () {
 
     Route::get('/login', [LoginController::class, 'index'])->name('login');
 
@@ -25,6 +25,10 @@ Route::middleware('guest')->group(function () {
 });
 
 // Logout
+Route::get('/logout', function () {
+    return redirect('/login');
+})->middleware('no-cache');
+
 Route::post('/logout', [LoginController::class, 'logout']);
 
 
@@ -51,15 +55,18 @@ Route::get('/menu', [MenuController::class, 'index']);
 // ======================
 
 Route::get('/login-form/admin', function () {
+    if (auth()->check()) {
+        return redirect('/menu');
+    }
     return view('login.admin');
-});
+})->middleware('no-cache');
 
 
 // ======================
 // FITUR YANG HARUS LOGIN
 // ======================
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'no-cache'])->group(function () {
 
     // Keranjang
     Route::post('/cart', [\App\Http\Controllers\CartController::class, 'store'])->name('cart.store');
@@ -72,15 +79,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/order/confirm', [\App\Http\Controllers\OrderController::class, 'store'])->name('order.confirm');
 
     Route::get('/order/pay/{id}', [\App\Http\Controllers\OrderController::class, 'pay'])->name('order.pay');
+    Route::delete('/order/{id}', [\App\Http\Controllers\OrderController::class, 'destroy'])->name('order.destroy');
 
     // Admin menu
-    Route::get('/menu/create', [MenuController::class, 'create']);
-
-    Route::post('/menu/store', [MenuController::class, 'store']);
-
-    Route::get('/menu/edit/{id}', [MenuController::class, 'edit']);
-
-    Route::post('/menu/update/{id}', [MenuController::class, 'update']);
-
-    Route::get('/menu/delete/{id}', [MenuController::class, 'destroy']);
+    Route::middleware('admin')->group(function () {
+        Route::patch('/order/{id}/paid', [\App\Http\Controllers\OrderController::class, 'markPaid'])->name('order.markPaid');
+        Route::get('/menu/create', [MenuController::class, 'create']);
+        Route::post('/menu/store', [MenuController::class, 'store']);
+        Route::get('/menu/edit/{id}', [MenuController::class, 'edit']);
+        Route::put('/menu/update/{id}', [MenuController::class, 'update']);
+        Route::delete('/menu/delete/{id}', [MenuController::class, 'destroy']);
+    });
 });

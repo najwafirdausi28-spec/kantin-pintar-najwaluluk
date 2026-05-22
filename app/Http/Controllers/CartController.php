@@ -4,15 +4,19 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Cart;
-use App\Models\Menu;
 use Illuminate\Support\Facades\Auth;
 
 class CartController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $carts = Cart::with('menu')->where('user_id', Auth::id())->get();
-        return view('cart.index', compact('carts'));
+        $buyerName = trim((string) $request->query('buyer_name', ''));
+        if ($buyerName === '') {
+            $buyerName = Auth::user()->name;
+        }
+
+        return view('cart.index', compact('carts', 'buyerName'));
     }
 
     public function store(Request $request)
@@ -22,15 +26,19 @@ class CartController extends Controller
             'quantity' => 'required|integer|min:1',
         ]);
 
-        $cart = Cart::updateOrCreate(
-            [
+        $existing = Cart::where('user_id', Auth::id())
+            ->where('menu_id', $request->menu_id)
+            ->first();
+
+        if ($existing) {
+            $existing->increment('quantity', (int) $request->quantity);
+        } else {
+            Cart::create([
                 'user_id' => Auth::id(),
                 'menu_id' => $request->menu_id,
-            ],
-            [
-                'quantity' => \DB::raw('quantity + ' . $request->quantity)
-            ]
-        );
+                'quantity' => (int) $request->quantity,
+            ]);
+        }
 
         return redirect()->back()->with('success', 'Menu berhasil ditambahkan ke keranjang!');
     }

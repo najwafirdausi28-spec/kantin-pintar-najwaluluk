@@ -11,6 +11,7 @@ class Order extends Model
 
     protected $fillable = [
         'user_id',
+        'buyer_name',
         'total',
         'status',
     ];

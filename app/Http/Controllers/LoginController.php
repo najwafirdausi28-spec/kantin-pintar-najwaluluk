@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Auth;
 class LoginController extends Controller
 {
     public function index() {
+        if (Auth::check()) {
+            return redirect('/menu');
+        }
         return view('login');
     }
 
@@ -29,6 +32,6 @@ class LoginController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect('/login');
+        return redirect('/login')->with('logoutSuccess', 'Anda berhasil logout.');
     }
 }

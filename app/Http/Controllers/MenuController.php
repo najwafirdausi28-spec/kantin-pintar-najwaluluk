@@ -12,19 +12,25 @@ class MenuController extends Controller
     {
         $menus = Menu::all();
         $cartItems = [];
+        $adminOrders = collect();
+        $pendingOrdersCount = 0;
+
         if (Auth::check()) {
             $cartItems = \App\Models\Cart::with('menu')->where('user_id', Auth::id())->get();
+
+            if (Auth::user()->role === 'admin') {
+                $adminOrders = \App\Models\Order::with('user')
+                    ->latest()
+                    ->get();
+                $pendingOrdersCount = \App\Models\Order::where('status', 'pending')->count();
+            }
         }
-        return view('menu.index', compact('menus', 'cartItems'));
+
+        return view('menu.index', compact('menus', 'cartItems', 'adminOrders', 'pendingOrdersCount'));
     }
 
     public function create()
     {
-        // Proteksi: Hanya admin yang boleh masuk ke halaman tambah
-        if (Auth::user()->role !== 'admin') {
-            return redirect('/menu')->with('error', 'Hanya Admin yang boleh menambah menu!');
-        }
-
         return view('menu.create');
     }
 
@@ -56,11 +62,6 @@ class MenuController extends Controller
 
     public function edit($id)
     {
-        // Proteksi: Hanya admin yang boleh edit
-        if (Auth::user()->role !== 'admin') {
-            return redirect('/menu')->with('error', 'Akses ditolak!');
-        }
-
         $menu = Menu::findOrFail($id);
         return view('menu.edit', compact('menu'));
     }
@@ -100,11 +101,6 @@ class MenuController extends Controller
 
     public function destroy($id)
     {
-        // Proteksi: Hanya admin yang boleh hapus
-        if (Auth::user()->role !== 'admin') {
-            return redirect('/menu')->with('error', 'Akses ditolak!');
-        }
-
         $menu = Menu::findOrFail($id);
         
         // Hapus gambar jika ada

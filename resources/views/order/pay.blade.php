@@ -19,6 +19,14 @@
         align-items: center;
         gap: 0.5rem;
     }
+    .pay-customer {
+        margin-bottom: 1rem;
+        color: #334155;
+        font-size: 1rem;
+    }
+    .pay-customer strong {
+        color: #1e293b;
+    }
     .pay-table {
         width: 100%;
         border-collapse: collapse;
@@ -66,6 +74,7 @@
 </style>
 <div class="pay-card">
     <div class="pay-title">💳 Pembayaran Pesanan</div>
+    <div class="pay-customer">Pesanan atas nama: <strong>{{ $order->buyer_name ?? Auth::user()->name }}</strong></div>
     <table class="pay-table">
         <thead>
             <tr>

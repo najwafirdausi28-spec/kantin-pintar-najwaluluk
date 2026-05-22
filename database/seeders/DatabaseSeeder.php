@@ -26,15 +26,6 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        User::updateOrCreate(
-            ['email' => 'test@example.com'],
-            [
-                'name' => 'Test User',
-                'password' => bcrypt('password'),
-                'role' => 'pembeli',
-            ]
-        );
-
         // Sample menus (gambar path disesuaikan dengan file yang ada di public/images/menus)
         Menu::updateOrCreate(
             ['nama_menu' => 'Nasi Goreng Spesial'],

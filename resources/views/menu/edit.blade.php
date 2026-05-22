@@ -200,6 +200,7 @@
 
         <form action="/menu/update/{{ $menu->id }}" method="POST" enctype="multipart/form-data">
             @csrf
+            @method('PUT')
             
             <div class="form-group">
                 <label>Nama Menu <span style="color: #d32f2f;">*</span></label>
